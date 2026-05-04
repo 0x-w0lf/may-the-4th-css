@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>May the 4th — The Backend Strikes Back</title>
+  <style>
+    :root {
+      --black: #05060a;
+      --space: #0b0f1a;
+      --space-soft: #111827;
+      --gray: #2d3440;
+      --gray-light: #526070;
+      --yellow: #ffe762;
+      --yellow-hot: #fff6a3;
+      --planet: #8f6b4f;
+      --planet-dark: #3d2c2a;
+      --planet-light: #c79b6f;
+      --death: #9ca3af;
+      --death-dark: #303744;
+      --death-mid: #667085;
+      --tie: #9ca3af;
+      --tie-dark: #1f2937;
+      --px: min(0.7vw, 5px);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      overflow-x: hidden;
+      background: var(--black);
+      color: var(--yellow);
+      font-family: "Courier New", Courier, monospace;
+    }
+
+    body {
+      display: grid;
+      min-height: 100vh;
+      place-items: center;
+      background:
+        radial-gradient(circle at 50% 120%, rgba(255, 231, 98, 0.08), transparent 38%),
+        radial-gradient(circle at 20% 20%, rgba(84, 104, 255, 0.08), transparent 28%),
+        linear-gradient(180deg, #02030a 0%, #080b14 45%, #111827 100%);
+      image-rendering: pixelated;
+    }
+
+    .scene {
+      position: relative;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      width: min(100vw, 1440px);
+      min-height: 100vh;
+      padding: clamp(1rem, 3vw, 3rem);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .star-layer,
+    .star-layer::before,
+    .star-layer::after {
+      position: absolute;
+      inset: 0;
+      content: "";
+      pointer-events: none;
+      background: transparent;
+      z-index: -5;
+    }
+
+    .star-layer.one {
+      width: 2px;
+      height: 2px;
+      box-shadow:
+        5vw 8vh #fff, 14vw 22vh #ffe762, 24vw 12vh #fff, 31vw 78vh #fff,
+        42vw 18vh #fff, 52vw 66vh #ffe762, 64vw 28vh #fff, 75vw 15vh #fff,
+        86vw 76vh #fff, 92vw 36vh #ffe762, 12vw 84vh #fff, 28vw 48vh #fff,
+        38vw 36vh #fff, 59vw 42vh #fff, 69vw 86vh #fff, 81vw 54vh #fff,
+        97vw 92vh #fff, 7vw 58vh #fff, 19vw 66vh #ffe762, 46vw 91vh #fff;
+      animation: driftOne 36s linear infinite;
+    }
+
+    .star-layer.two {
+      width: 3px;
+      height: 3px;
+      box-shadow:
+        8vw 16vh #c7d2fe, 20vw 38vh #fff, 33vw 26vh #fff, 44vw 84vh #c7d2fe,
+        55vw 13vh #fff, 62vw 72vh #fff, 73vw 44vh #ffe762, 88vw 22vh #fff,
+        95vw 61vh #fff, 16vw 93vh #fff, 37vw 56vh #ffe762, 79vw 88vh #fff;
+      opacity: 0.75;
+      animation: driftTwo 58s linear infinite;
+    }
+
+    .star-layer.three {
+      width: 1px;
+      height: 1px;
+      box-shadow:
+        3vw 3vh #fff, 10vw 32vh #fff, 18vw 18vh #fff, 26vw 71vh #fff,
+        35vw 9vh #fff, 40vw 67vh #fff, 48vw 29vh #fff, 57vw 95vh #fff,
+        67vw 11vh #fff, 70vw 51vh #fff, 82vw 7vh #fff, 90vw 83vh #fff,
+        99vw 31vh #fff, 6vw 74vh #fff, 22vw 97vh #fff, 50vw 52vh #fff,
+        61vw 37vh #fff, 76vw 65vh #fff, 84vw 47vh #fff, 94vw 14vh #fff;
+      opacity: 0.55;
+      animation: driftThree 75s linear infinite;
+    }
+
+    @keyframes driftOne {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(-12vw, 10vh, 0); }
+    }
+
+    @keyframes driftTwo {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(18vw, 15vh, 0); }
+    }
+
+    @keyframes driftThree {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(-20vw, -10vh, 0); }
+    }
+
+    .hero {
+      display: grid;
+      gap: clamp(1rem, 2vw, 2rem);
+      align-content: start;
+      justify-items: center;
+      padding-block: clamp(1rem, 4vh, 3rem) 0;
+      text-align: center;
+    }
+
+    .title {
+      margin: 0;
+      color: var(--yellow);
+      font-size: clamp(1.4rem, 4vw, 4.8rem);
+      line-height: 1.05;
+      letter-spacing: 0.08em;
+      text-shadow:
+        0 0 0.25rem rgba(255, 231, 98, 0.7),
+        0 0 1rem rgba(255, 231, 98, 0.25),
+        4px 4px 0 #2a2300;
+      text-transform: uppercase;
+    }
+
+    .space-stage {
+      container-type: inline-size;
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr;
+      align-items: center;
+      justify-items: center;
+      gap: clamp(1.5rem, 5vw, 5rem);
+      width: 100%;
+      min-height: clamp(460px, 68vh, 760px);
+      padding: clamp(1rem, 3vw, 3rem);
+    }
+
+    .pixel-object {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      max-width: 80%;
+      width: clamp(280px, 46vw, 680px);
+      image-rendering: pixelated;
+      filter: drop-shadow(0 0 1rem rgba(255, 231, 98, 0.08));
+    }
+
+    .death-star {
+      border-radius: 50%;
+      background:
+        linear-gradient(90deg, transparent 0 47%, rgba(0, 0, 0, 0.35) 47% 49%, transparent 49% 100%),
+        linear-gradient(0deg, transparent 0 18%, rgba(255,255,255,0.24) 18% 20%, transparent 20% 100%),
+        linear-gradient(0deg, transparent 0 33%, rgba(0,0,0,0.28) 33% 35%, transparent 35% 100%),
+        linear-gradient(0deg, transparent 0 49%, rgba(0,0,0,0.48) 49% 52%, transparent 52% 100%),
+        linear-gradient(0deg, transparent 0 68%, rgba(255,255,255,0.18) 68% 70%, transparent 70% 100%),
+        radial-gradient(circle at 34% 33%, #141923 0 10%, #525b68 10% 18%, #1b2230 18% 25%, transparent 25%),
+        radial-gradient(circle at 42% 22%, rgba(255,255,255,0.32), transparent 18%),
+        linear-gradient(135deg, #c4cad3 0%, #768293 38%, #3b4350 70%, #151a22 100%);
+      box-shadow:
+        inset -18px -22px 0 rgba(0, 0, 0, 0.36),
+        inset 10px 10px 0 rgba(255, 255, 255, 0.12),
+        0 0 0 6px rgba(255,255,255,0.05),
+        0 0 2rem rgba(156, 163, 175, 0.2);
+      overflow: hidden;
+    }
+
+    .death-star::before,
+    .death-star::after {
+      position: absolute;
+      content: "";
+      background: rgba(5, 6, 10, 0.42);
+      box-shadow:
+        36px 20px 0 rgba(255,255,255,0.16),
+        72px 12px 0 rgba(0,0,0,0.25),
+        102px 34px 0 rgba(255,255,255,0.12),
+        132px 22px 0 rgba(0,0,0,0.32),
+        168px 38px 0 rgba(255,255,255,0.1),
+        208px 20px 0 rgba(0,0,0,0.28);
+    }
+
+    .death-star::before {
+      top: 58%;
+      left: 10%;
+      width: 18px;
+      height: 10px;
+    }
+
+    .death-star::after {
+      top: 77%;
+      left: 20%;
+      width: 14px;
+      height: 8px;
+      opacity: 0.75;
+    }
+
+    audio {
+      display: none;
+    }
+
+    .tie {
+      position: absolute;
+      width: clamp(34px, 6vw, 76px);
+      aspect-ratio: 1.4 / 1;
+      z-index: 3;
+      image-rendering: pixelated;
+      animation: tiePath 11s linear infinite;
+      filter: drop-shadow(0 0 0.4rem rgba(255, 231, 98, 0.22));
+    }
+
+    .tie.two {
+      width: clamp(26px, 4.8vw, 58px);
+      animation-duration: 15s;
+      animation-delay: -5s;
+      opacity: 0.72;
+    }
+
+    .tie.three {
+      width: clamp(22px, 3.8vw, 46px);
+      animation-duration: 18s;
+      animation-delay: -9s;
+      opacity: 0.55;
+    }
+
+    .tie::before,
+    .tie::after {
+      position: absolute;
+      top: 10%;
+      width: 32%;
+      height: 80%;
+      content: "";
+      background:
+        linear-gradient(90deg, var(--tie-dark) 0 25%, var(--tie) 25% 35%, var(--tie-dark) 35% 65%, var(--tie) 65% 75%, var(--tie-dark) 75% 100%);
+      border: max(2px, 0.25vw) solid #02030a;
+    }
+
+    .tie::before {
+      left: 0;
+      clip-path: polygon(0 0, 100% 18%, 100% 82%, 0 100%);
+    }
+
+    .tie::after {
+      right: 0;
+      clip-path: polygon(100% 0, 0 18%, 0 82%, 100% 100%);
+    }
+
+    .tie-body {
+      position: absolute;
+      top: 30%;
+      left: 39%;
+      width: 22%;
+      height: 40%;
+      background: radial-gradient(circle, #d1d5db 0 24%, var(--tie-mid, #6b7280) 25% 56%, #111827 57% 100%);
+      border: max(2px, 0.2vw) solid #02030a;
+      border-radius: 50%;
+    }
+
+    .tie-body::before,
+    .tie-body::after {
+      position: absolute;
+      top: 42%;
+      width: 70%;
+      height: 16%;
+      content: "";
+      background: var(--tie);
+    }
+
+    .tie-body::before {
+      right: 100%;
+    }
+
+    .tie-body::after {
+      left: 100%;
+    }
+
+    @keyframes tiePath {
+      0% {
+        left: -8%;
+        top: 24%;
+        transform: scale(0.72) rotate(4deg);
+      }
+      20% {
+        left: 18%;
+        top: 18%;
+        transform: scale(0.82) rotate(-3deg);
+      }
+      45% {
+        left: 51%;
+        top: 31%;
+        transform: scale(1) rotate(2deg);
+      }
+      70% {
+        left: 82%;
+        top: 16%;
+        transform: scale(0.9) rotate(-6deg);
+      }
+      100% {
+        left: 106%;
+        top: 36%;
+        transform: scale(0.75) rotate(5deg);
+      }
+    }
+
+    .crawl-wrap {
+      position: absolute;
+      inset: 8% 0 6%;
+      z-index: 5;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      perspective: 520px;
+      mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 72%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .crawl {
+      width: min(86vw, 760px);
+      color: var(--yellow);
+      font-weight: 800;
+      text-align: justify;
+      text-transform: uppercase;
+      letter-spacing: 0.045em;
+      font-size: clamp(1.1rem, 2.55vw, 2.05rem);
+      line-height: 1.55;
+      text-shadow:
+        0 0 0.35rem rgba(255, 231, 98, 0.45),
+        2px 2px 0 #201900;
+      transform: rotateX(54deg) translateY(70%);
+      animation: crawl 34s linear infinite;
+    }
+
+    .crawl h2,
+    .crawl h3 {
+      margin: 0 0 1rem;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .crawl h2 {
+      font-size: clamp(1.25rem, 3vw, 2.35rem);
+    }
+
+    .crawl h3 {
+      font-size: clamp(1.5rem, 4vw, 3.25rem);
+    }
+
+    @keyframes crawl {
+      0% {
+        transform: rotateX(54deg) translateY(74%);
+      }
+      100% {
+        transform: rotateX(54deg) translateY(-128%);
+      }
+    }
+
+    .crt {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      pointer-events: none;
+      background:
+        linear-gradient(rgba(255,255,255,0.035) 50%, rgba(0,0,0,0.16) 50%),
+        linear-gradient(90deg, rgba(255,0,0,0.025), rgba(0,255,0,0.018), rgba(0,0,255,0.025));
+      background-size: 100% 4px, 6px 100%;
+      mix-blend-mode: screen;
+      opacity: 0.68;
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 998;
+      pointer-events: none;
+      background: radial-gradient(circle, transparent 52%, rgba(0,0,0,0.46) 100%);
+    }
+
+    @container (max-width: 720px) {
+      .space-stage {
+        grid-template-columns: 1fr;
+        min-height: auto;
+        gap: 0.75rem;
+      }
+
+      .death-star {
+        width: clamp(190px, 68vw, 320px);
+      }
+    }
+
+    @media (max-width: 700px) {
+      .scene {
+        padding: 1rem;
+      }
+
+      .hero {
+        padding-top: 1rem;
+      }
+
+      .title {
+        letter-spacing: 0.045em;
+        text-shadow:
+          0 0 0.2rem rgba(255, 231, 98, 0.65),
+          2px 2px 0 #2a2300;
+      }
+
+      .space-stage {
+        padding-inline: 0.25rem;
+      }
+
+      .tie {
+        animation-duration: 9s;
+      }
+
+      .crawl-wrap {
+        inset: 11% 0 7%;
+        perspective: 310px;
+        place-items: center;
+      }
+
+      .crawl {
+        width: min(92vw, 520px);
+        font-size: clamp(1rem, 5vw, 1.35rem);
+        line-height: 1.45;
+        text-align: center;
+        transform: rotateX(42deg) translateY(72%);
+        animation-duration: 42s;
+      }
+
+      @keyframes crawl {
+        0% {
+          transform: rotateX(42deg) translateY(78%);
+        }
+        100% {
+          transform: rotateX(42deg) translateY(-118%);
+        }
+      }
+    }
+
+    @media (max-width: 420px) {
+      .crawl-wrap {
+        inset: 14% 0 8%;
+        perspective: 245px;
+      }
+
+      .crawl {
+        width: 94vw;
+        letter-spacing: 0.025em;
+        font-size: clamp(0.98rem, 5.6vw, 1.2rem);
+        line-height: 1.5;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .star-layer,
+      .tie,
+      .crawl {
+        animation-duration: 1ms;
+        animation-iteration-count: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="scene" aria-label="May the 4th pixel art tribute scene">
+    <div class="star-layer one"></div>
+    <div class="star-layer two"></div>
+    <div class="star-layer three"></div>
+
+    <header class="hero">
+      <h1 class="title">May the 4th</h1>
+      
+    </header>
+
+    <section class="space-stage" aria-label="Pixel art space scene with Death Star, planet, and TIE fighters">
+      <div class="pixel-object death-star" role="img" aria-label="Pixel art Death Star"></div>
+      <div class="tie" aria-hidden="true"><span class="tie-body"></span></div>
+      <div class="tie two" aria-hidden="true"><span class="tie-body"></span></div>
+      <div class="tie three" aria-hidden="true"><span class="tie-body"></span></div>
+
+      <section class="crawl-wrap" aria-label="Star Wars inspired text crawl">
+        <article class="crawl">
+          <h2>Episode IV</h2>
+          <h3>THE BACKEND STRIKES BACK</h3>
+          <p>It is a period of rapid innovation. While AI droids populate the galaxy, the Systems Engineer remains the guardian of the Core Logic.</p>
+          <p>Armed with Neovim and the power of Java Spring, we navigate the legacy shadows.</p>
+          <p>Even as the machines learn to speak, the Force of clean, compiled code remains our greatest ally.</p>
+          <p>May the 4th be with those who keep the servers running in the dark.</p>
+          <p>Deploying to a galaxy far, far away...</p>
+        </article>
+      </section>
+    </section>
+
+    </main>
+
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="crt" aria-hidden="true"></div>
+
+  <audio id="imperial-march" autoplay loop>
+    <source src="https://archive.org/download/tvtunes_12997/Star%20Wars%20-%20Imperial%20March.mp3" type="audio/mpeg" />
+    Your browser does not support the audio element.
+  </audio>
+</body>
+</html>
