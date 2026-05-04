@@ -61,6 +61,25 @@
       isolation: isolate;
     }
 
+    .sound-toggle {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 20;
+      padding: 0.75rem 1rem;
+      border: 2px solid #f4f900;
+      background: #0b0b12;
+      color: #f4f900;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(244, 249, 0, 0.35);
+    }
+
+    .sound-toggle:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
+
     .star-layer,
     .star-layer::before,
     .star-layer::after {
@@ -515,9 +534,29 @@
   <div class="vignette" aria-hidden="true"></div>
   <div class="crt" aria-hidden="true"></div>
 
-  <audio id="imperial-march" autoplay loop>
-    <source src="https://archive.org/download/tvtunes_12997/Star%20Wars%20-%20Imperial%20March.mp3" type="audio/mpeg" />
+  <audio id="imperial-march" loop preload="auto">
+    <source src="https://archive.org/download/tvtunes_12997/Star%20Wars%20-%20Imperial%20March.mp3" type="audio/mpeg">
     Your browser does not support the audio element.
   </audio>
+
+  <button id="sound-toggle" class="sound-toggle" type="button">
+    ENABLE IMPERIAL AUDIO
+  </button>
+
+  <script>
+    const button = document.getElementById('sound-toggle');
+    const audio = document.getElementById('imperial-march');
+
+    button.addEventListener('click', async () => {
+      try {
+        await audio.play();
+        button.textContent = 'IMPERIAL AUDIO ONLINE';
+        button.disabled = true;
+      } catch (error) {
+        button.textContent = 'AUDIO BLOCKED';
+        console.error(error);
+      }
+    });
+  </script>
 </body>
 </html>
